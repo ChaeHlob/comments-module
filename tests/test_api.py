@@ -50,4 +50,4 @@ def test_count(client):
 
 
 def test_health(client):
-    assert client.get("/health").get_json()["status"] == "ok"
+    assert client.get("/health").get_json()["status"] == "ok"с
