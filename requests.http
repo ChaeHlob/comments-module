@@ -1,0 +1,21 @@
+### Додати коментар
+POST http://127.0.0.1:5000/api/comments
+Content-Type: application/json
+
+{"object_id": "post1", "author": "Ілля", "text": "Перший коментар"}
+
+### Некоректні дані (очікується 400)
+POST http://127.0.0.1:5000/api/comments
+Content-Type: application/json
+
+{"object_id": "post1", "author": "", "text": ""}
+
+### Кількість
+GET http://127.0.0.1:5000/api/comments/count?object_id=post1
+
+### Список
+GET http://127.0.0.1:5000/api/comments?object_id=post1&page=1
+
+### Видалити (замініть 1 на id створеного коментаря; пароль з .env)
+DELETE http://127.0.0.1:5000/api/comments/1
+Authorization: Basic admin:admin123
