@@ -1,10 +1,10 @@
 import hmac
 import os
 from functools import wraps
-from flask import request, jsonify
+from flask import request, Response
 
 
-def require_admin(fn):
+def require_auth(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
         auth = request.authorization
@@ -17,7 +17,11 @@ def require_admin(fn):
             or not hmac.compare_digest(auth.username or "", expected_user)
             or not hmac.compare_digest(auth.password or "", expected_pass)
         ):
-            return jsonify({"error": "Unauthorized"}), 401
+            return Response(
+                "Unauthorized",
+                401,
+                {"WWW-Authenticate": 'Basic realm="Admin Area"'},
+            )
 
         return fn(*args, **kwargs)
 

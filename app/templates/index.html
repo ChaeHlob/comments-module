@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comments-модуль</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { color: #c62828; }
+    .counter { background: #ffebee; border-left: 4px solid #c62828; padding: .6rem 1rem; margin-bottom: 1rem; }
+    form.add { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+    input, textarea { padding: .5rem; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+    button { background: #c62828; color: #fff; border: 0; padding: .6rem 1rem; border-radius: 4px; cursor: pointer; }
+    .error { color: #c62828; font-size: .9rem; }
+    .comment { border: 1px solid #ddd; border-radius: 6px; padding: .6rem 1rem; margin-bottom: .6rem; }
+    .meta { color: #777; font-size: .85rem; }
+    .del { background: #fff; color: #c62828; border: 1px solid #c62828; padding: .2rem .6rem; }
+  </style>
+</head>
+<body>
+  <h1>Коментарі</h1>
+  <div class="counter">До «{{ oid }}»: <b>{{ total }}</b> · Усього в системі: <b>{{ overall }}</b></div>
+
+  <form class="add" method="post" action="/comments">
+    <input type="hidden" name="object_id" value="{{ oid }}">
+    <input name="author" placeholder="Ваше ім'я" value="{{ form.get('author', '') }}">
+    {% if errors.author %}<div class="error">{{ errors.author }}</div>{% endif %}
+    <textarea name="text" rows="3" placeholder="Коментар">{{ form.get('text', '') }}</textarea>
+    {% if errors.text %}<div class="error">{{ errors.text }}</div>{% endif %}
+    {% if errors.object_id %}<div class="error">{{ errors.object_id }}</div>{% endif %}
+    <button type="submit">Додати</button>
+  </form>
+
+  {% for c in items %}
+  <div class="comment">
+    <div class="meta">{{ c.author }} · {{ c.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+    <div>{{ c.text }}</div>
+    <form method="post" action="/comments/{{ c.id }}/delete" style="margin-top:.4rem">
+      <button class="del" type="submit">Видалити</button>
+    </form>
+  </div>
+  {% else %}
+  <p>Коментарів ще немає.</p>
+  {% endfor %}
+
+  <div>
+    {% if page > 1 %}<a href="/?object_id={{ oid }}&page={{ page - 1 }}">← Назад</a>{% endif %}
+    Сторінка {{ page }} з {{ pages }}
+    {% if page < pages %}<a href="/?object_id={{ oid }}&page={{ page + 1 }}">Далі →</a>{% endif %}
+  </div>
+</body>
+</html>

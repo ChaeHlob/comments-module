@@ -5,14 +5,16 @@ from pathlib import Path
 
 
 def setup_logging():
+    logger = logging.getLogger("comments")
+    if logger.handlers:
+        return
+
     log_dir = Path("logs")
     log_dir.mkdir(exist_ok=True)
     level_name = os.getenv("LOG_LEVEL", "INFO").upper()
     level = getattr(logging, level_name, logging.INFO)
 
-    logger = logging.getLogger("comments")
     logger.setLevel(level)
-    logger.handlers.clear()
 
     formatter = logging.Formatter(
         "%(asctime)s level=%(levelname)s %(message)s",
